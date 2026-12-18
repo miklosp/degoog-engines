@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import ExaEngine from "../engines/exa/index.js";
 import ParallelEngine from "../engines/parallel/index.js";
 import PerplexityEngine from "../engines/perplexity/index.js";
+import TavilyEngine from "../engines/tavily/index.js";
 
 const _context = (payload, status = 200) => {
   const calls = [];
@@ -167,10 +168,57 @@ describe("Perplexity", () => {
   });
 });
 
+describe("Tavily", () => {
+  const payload = {
+    results: [
+      {
+        title: "Messi | Britannica",
+        url: "https://www.britannica.com/facts/Lionel-Messi",
+        content: "Lionel Messi,  an Argentine footballer.",
+        published_date: "Tue, 11 Mar 2025 17:00:00 GMT",
+      },
+    ],
+  };
+
+  test("maps results and sends bearer", async () => {
+    const { ctx, calls } = _context(payload);
+    const results = await _engine(TavilyEngine).executeSearch("q", 1, "hour", ctx);
+    expect(calls[0].url).toBe("https://api.tavily.com/search");
+    expect(calls[0].init.headers.Authorization).toBe("Bearer k");
+    expect(calls[0].body).toMatchObject({
+      query: "q",
+      search_depth: "basic",
+      max_results: 10,
+      chunks_per_source: 1,
+      time_range: "day",
+    });
+    expect(results).toEqual([
+      {
+        title: "Messi | Britannica",
+        url: "https://www.britannica.com/facts/Lionel-Messi",
+        snippet: "Lionel Messi, an Argentine footballer.",
+        source: "Tavily",
+        publishedAt: "2025-03-11",
+      },
+    ]);
+  });
+
+  test("custom range and ultra-fast", async () => {
+    const { ctx, calls } = _context(payload);
+    ctx.dateFrom = "2026-01-02";
+    ctx.dateTo = "2026-03-04";
+    await _engine(TavilyEngine, { searchDepth: "ultra-fast" }).executeSearch("q", 1, "custom", ctx);
+    expect(calls[0].body).toMatchObject({ start_date: "2026-01-02", end_date: "2026-03-04" });
+    expect(calls[0].body.chunks_per_source).toBeUndefined();
+    expect(calls[0].body.time_range).toBeUndefined();
+  });
+});
+
 describe.each([
   ["Exa", ExaEngine],
   ["Parallel", ParallelEngine],
   ["Perplexity", PerplexityEngine],
+  ["Tavily", TavilyEngine],
 ])("%s shared behaviour", (_name, Engine) => {
   test("no key → no request", async () => {
     const { ctx, calls } = _context({ results: [] });

@@ -1,6 +1,6 @@
 {
   "name": "ai-search-engines",
-  "description": "Degoog engines backed by AI-native search APIs: Exa, Parallel and Perplexity.",
+  "description": "Degoog engines backed by AI-native search APIs: Exa, Parallel, Perplexity and Tavily.",
   "author": "miklosp",
   "engines": [
     {
@@ -19,6 +19,12 @@
       "path": "engines/perplexity",
       "name": "Perplexity",
       "description": "Adds the Perplexity Search API (ranked results, no generated answer) to degoog. Requires a Perplexity API key.",
+      "version": "1.0.0"
+    },
+    {
+      "path": "engines/tavily",
+      "name": "Tavily",
+      "description": "Adds Tavily search to degoog. Requires a Tavily API key (app.tavily.com).",
       "version": "1.0.0"
     }
   ]
