@@ -1,0 +1,25 @@
+{
+  "name": "ai-search-engines",
+  "description": "Degoog engines backed by AI-native search APIs: Exa, Parallel and Perplexity.",
+  "author": "miklosp",
+  "engines": [
+    {
+      "path": "engines/exa",
+      "name": "Exa",
+      "description": "Adds Exa neural web search to degoog. Requires an Exa API key (dashboard.exa.ai).",
+      "version": "1.0.0"
+    },
+    {
+      "path": "engines/parallel",
+      "name": "Parallel",
+      "description": "Adds Parallel Search to degoog. Requires a Parallel API key (platform.parallel.ai).",
+      "version": "1.0.0"
+    },
+    {
+      "path": "engines/perplexity",
+      "name": "Perplexity",
+      "description": "Adds the Perplexity Search API (ranked results, no generated answer) to degoog. Requires a Perplexity API key.",
+      "version": "1.0.0"
+    }
+  ]
+}
